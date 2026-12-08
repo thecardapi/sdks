@@ -30,23 +30,35 @@ export interface CatalogQuery {
   [param: string]: string | number | boolean | undefined;
 }
 
+const RETRY_STATUS = new Set([429, 502, 503, 504]);
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 export class TheCardAPIError extends Error {
   constructor(public status: number, public body: unknown) { super(`The Card API error ${status}`); }
 }
 
 export class TheCardAPI {
   private base: string;
-  constructor(private apiKey: string, opts: { baseUrl?: string; fetch?: typeof fetch } = {}) {
+  private maxRetries: number;
+  constructor(private apiKey: string, opts: { baseUrl?: string; fetch?: typeof fetch; maxRetries?: number } = {}) {
     if (!apiKey) throw new Error("An API key is required. Get a free key at https://www.thecardapi.com/pricing");
     this.base = (opts.baseUrl ?? "https://www.thecardapi.com").replace(/\/$/, "");
     this.f = opts.fetch ?? fetch;
+    this.maxRetries = opts.maxRetries ?? 3;
   }
   private f: typeof fetch;
 
   private async req<T>(path: string, header: "x-market-api-key" | "x-api-key", query?: Record<string, unknown>, init: RequestInit = {}, raw = false): Promise<T> {
     const url = new URL(this.base + path);
     for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
-    const res = await this.f(url, { ...init, headers: { [header]: this.apiKey, ...(init.body ? { "content-type": "application/json" } : {}), ...(init.headers ?? {}) } });
+    const opts = { ...init, headers: { [header]: this.apiKey, ...(init.body ? { "content-type": "application/json" } : {}), ...(init.headers ?? {}) } };
+    // Retries rate limits (429) and brief server errors (502/503/504) up to maxRetries times, honoring Retry-After.
+    let res = await this.f(url, opts);
+    for (let attempt = 0; attempt < this.maxRetries && RETRY_STATUS.has(res.status); attempt++) {
+      const after = Number(res.headers.get("retry-after"));
+      await sleep(Number.isFinite(after) && after > 0 ? Math.min(after, 60) * 1000 : 500 * 2 ** attempt);
+      res = await this.f(url, opts);
+    }
     if (!res.ok) { let body: unknown; try { body = await res.json(); } catch { body = await res.text().catch(() => null); } throw new TheCardAPIError(res.status, body); }
     return (raw ? res.text() : res.json()) as Promise<T>;
   }

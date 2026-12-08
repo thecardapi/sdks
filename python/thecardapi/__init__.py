@@ -5,6 +5,7 @@ Spec: https://www.thecardapi.com/openapi.json  Docs: https://www.thecardapi.com/
 from __future__ import annotations
 
 import json
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -12,6 +13,7 @@ from typing import Any, Dict, Iterator, Optional
 
 __all__ = ["TheCardAPI", "TheCardAPIError"]
 __version__ = "0.1.0"
+_RETRY_STATUS = frozenset({429, 502, 503, 504})
 
 
 class TheCardAPIError(Exception):
@@ -95,10 +97,12 @@ class Webhooks(_Section):
 class TheCardAPI:
     """Client for The Card API. Get a free key at https://www.thecardapi.com/pricing"""
 
-    def __init__(self, api_key: str, base_url: str = "https://www.thecardapi.com", timeout: float = 30.0):
+    def __init__(self, api_key: str, base_url: str = "https://www.thecardapi.com", timeout: float = 30.0,
+                 max_retries: int = 3):
         if not api_key:
             raise ValueError("An API key is required. Get a free key at https://www.thecardapi.com/pricing")
         self.api_key = api_key
+        self.max_retries = max_retries
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.sales = Sales(self)
@@ -113,18 +117,29 @@ class TheCardAPI:
         headers = {header: self.api_key, "User-Agent": f"thecardapi-python/{__version__}"}
         if data is not None:
             headers["Content-Type"] = "application/json"
-        req = urllib.request.Request(url, data=data, method=method, headers=headers)
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as res:
-                text = res.read().decode("utf-8")
-        except urllib.error.HTTPError as e:
-            err = e.read().decode("utf-8", "replace")
+        attempt = 0
+        while True:
+            req = urllib.request.Request(url, data=data, method=method, headers=headers)
             try:
-                err = json.loads(err)
-            except ValueError:
-                pass
-            raise TheCardAPIError(e.code, err) from None
-        return text if raw else json.loads(text)
+                with urllib.request.urlopen(req, timeout=self.timeout) as res:
+                    text = res.read().decode("utf-8")
+                return text if raw else json.loads(text)
+            except urllib.error.HTTPError as e:
+                # Retry rate limits (429) and brief server errors (502/503/504), honoring Retry-After.
+                if e.code in _RETRY_STATUS and attempt < self.max_retries:
+                    try:
+                        wait = min(float(e.headers.get("Retry-After") or 0), 60.0)
+                    except ValueError:
+                        wait = 0.0
+                    time.sleep(wait if wait > 0 else 0.5 * (2 ** attempt))
+                    attempt += 1
+                    continue
+                err: Any = e.read().decode("utf-8", "replace")
+                try:
+                    err = json.loads(err)
+                except ValueError:
+                    pass
+                raise TheCardAPIError(e.code, err) from None
 
     def _get(self, path: str, header: str, params: Optional[Dict[str, Any]] = None, raw: bool = False) -> Any:
         return self._request("GET", path, header, params, raw=raw)

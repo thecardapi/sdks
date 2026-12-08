@@ -28,6 +28,6 @@ const comps = data.filter(s => s.price_confirmed).map(s => s.price!);
 - `api.catalog.search(query)`, `get`, `sets`, `releases`, `newReleases`, `categories`, `usage`. The Catalog is a separate lookup today; sales are not linked to Catalog ids yet.
 - `api.webhooks.list()`, `create({ url })`, `delete(id)`
 
-Your plan's daily row allowance and history window apply. Errors throw `TheCardAPIError` with `status` and `body`.
+Your plan's daily row allowance and history window apply. Errors throw `TheCardAPIError` with `status` and `body`. Rate limits (429) and brief server errors (502, 503, 504) are retried up to 3 times with backoff, honoring `Retry-After`; set `maxRetries` to change it.
 
 Docs: https://www.thecardapi.com/docs · OpenAPI: https://www.thecardapi.com/openapi.json · MCP server: https://www.thecardapi.com/mcp
