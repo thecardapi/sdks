@@ -1,0 +1,16 @@
+{
+  "name": "thecardapi",
+  "version": "0.1.0",
+  "description": "Official client for The Card API: sports and trading card sales and Catalog data.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "README.md"],
+  "scripts": { "build": "tsc", "prepublishOnly": "npm run build" },
+  "keywords": ["sports cards", "trading cards", "pokemon", "card prices", "sold prices", "ebay sold", "api", "the card api"],
+  "homepage": "https://www.thecardapi.com/docs",
+  "repository": { "type": "git", "url": "git+https://github.com/etsafe11/thecardapi-sdks.git", "directory": "js" },
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "devDependencies": { "typescript": "^5.6.0" }
+}

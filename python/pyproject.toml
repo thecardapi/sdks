@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thecardapi"
+version = "0.1.0"
+description = "Official client for The Card API: sports and trading card sales and Catalog data."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+keywords = ["sports cards", "trading cards", "pokemon", "card prices", "sold prices", "ebay sold", "api"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://www.thecardapi.com"
+Documentation = "https://www.thecardapi.com/docs"
+Source = "https://github.com/etsafe11/thecardapi-sdks"
