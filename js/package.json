@@ -27,7 +27,7 @@
   "homepage": "https://www.thecardapi.com/docs",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/etsafe11/thecardapi-sdks.git",
+    "url": "git+https://github.com/thecardapi/sdks.git",
     "directory": "js"
   },
   "license": "MIT",
@@ -36,5 +36,8 @@
   },
   "devDependencies": {
     "typescript": "^5.6.0"
+  },
+  "bugs": {
+    "url": "https://github.com/thecardapi/sdks/issues"
   }
 }

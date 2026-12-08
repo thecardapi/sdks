@@ -15,4 +15,5 @@ dependencies = []
 [project.urls]
 Homepage = "https://www.thecardapi.com"
 Documentation = "https://www.thecardapi.com/docs"
-Source = "https://github.com/etsafe11/thecardapi-sdks"
+Source = "https://github.com/thecardapi/sdks"
+Issues = "https://github.com/thecardapi/sdks/issues"
