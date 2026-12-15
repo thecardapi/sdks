@@ -22,10 +22,19 @@ Every sale has `price_confirmed`. It is `True` only when `price` is the confirme
 comps = [s["price"] for s in sales if s["price_confirmed"]]
 ```
 
+## Card IDs
+
+Sales we can match to the Catalog carry card IDs: `ucid` (the exact card), `cfid` (its family across parallels), `usid` (the set) and `urid` (the release). When a match isn't confident the ID is left empty rather than guessed. Look up any card's ID with the Catalog, then filter sales by it:
+
+```python
+# Every sale of one exact card (2023 Topps Mike Trout #27). Card-ID search is on Plus and up.
+sales = api.sales.search(ucid="UC-1KJZD-TZG7C-6", limit=10)["data"]
+```
+
 ## What's included
 
 - `api.sales.search(**query)`, `api.sales.iterate(**query)` (follows cursors), `api.sales.get(id)`, `api.sales.export_csv(**query)`
-- `api.catalog.search(**query)`, `get`, `sets`, `releases`, `new_releases`, `categories`, `usage`. The Catalog is a separate lookup today; sales are not linked to Catalog ids yet.
+- `api.catalog.search(**query)`, `get`, `sets`, `releases`, `new_releases`, `categories`, `usage`.
 - `api.webhooks.list()`, `create(url=...)`, `delete(id)`
 
 Your plan's daily row allowance and history window apply. Errors raise `TheCardAPIError` with `status` and `body`. Rate limits (429) and brief server errors (502, 503, 504) are retried up to 3 times with backoff, honoring `Retry-After`; set `max_retries` to change it.

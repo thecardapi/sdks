@@ -13,6 +13,10 @@ export interface Sale {
   listing_type: "auction" | "fixed_price" | null;
   sale_type: "winning_bid" | "accepted_offer" | "list_price" | null;
   grader: string | null; grade: string | null; listing_url?: string | null;
+  /** Card IDs, set when the sale is matched to the Catalog (null when not confidently matched). */
+  ucid?: string | null; cfid?: string | null; usid?: string | null; urid?: string | null;
+  /** How sure the card match is, e.g. "exact" or "likely" (Builder and up). */
+  match_confidence?: string | null; matcher_version?: string | null;
   [field: string]: unknown;
 }
 export interface Pagination { total: number; page: number; limit: number; pages: number; next_cursor?: string | null }
@@ -22,6 +26,8 @@ export interface SalesQuery {
   q?: string; platform?: string; listing_type?: string; grader?: string; grade?: string; graded?: boolean;
   date_from?: string; date_to?: string; price_min?: number; price_max?: number;
   sort?: "date_desc" | "date_asc" | "price_desc" | "price_asc"; limit?: number; page?: number; cursor?: string; indexed_after?: string;
+  /** Every sale of one exact card / parallel family / set / release, by card ID (Plus and up). Dashes optional, case-insensitive. */
+  ucid?: string; cfid?: string; usid?: string; urid?: string;
   [param: string]: string | number | boolean | undefined;
 }
 export interface CatalogQuery {

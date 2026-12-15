@@ -1,6 +1,6 @@
 {
   "name": "thecardapi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official client for The Card API: sports and trading card sales and Catalog data.",
   "type": "module",
   "main": "dist/index.js",
@@ -12,7 +12,7 @@
   "scripts": {
     "build": "tsc",
     "prepublishOnly": "npm run build",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.mjs"
   },
   "keywords": [
     "sports cards",

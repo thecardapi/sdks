@@ -12,7 +12,7 @@ import urllib.request
 from typing import Any, Dict, Iterator, Optional
 
 __all__ = ["TheCardAPI", "TheCardAPIError"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 _RETRY_STATUS = frozenset({429, 502, 503, 504})
 
 
@@ -34,6 +34,11 @@ class Sales(_Section):
 
         Each sale has `price_confirmed`: true only when `price` is the confirmed buyer-paid amount.
         Use only those rows for price statistics; `original_price` is a listed (asking) price.
+
+        Card IDs: sales matched to the Catalog carry `ucid` (exact card), `cfid` (card family),
+        `usid` (set) and `urid` (release); they are null when the match isn't confident. On Plus and
+        up you can filter by them, e.g. `search(ucid="UC-1KJZD-TZG7C-6")` returns every sale of
+        that exact card.
         """
         return self._c._get("/api/v1/market/sales", "x-market-api-key", params)
 

@@ -22,10 +22,19 @@ Every sale has `price_confirmed`. It is `true` only when `price` is the confirme
 const comps = data.filter(s => s.price_confirmed).map(s => s.price!);
 ```
 
+## Card IDs
+
+Sales we can match to the Catalog carry card IDs: `ucid` (the exact card), `cfid` (its family across parallels), `usid` (the set) and `urid` (the release). When a match isn't confident the ID is left empty rather than guessed. Look up any card's ID with the Catalog, then filter sales by it:
+
+```ts
+// Every sale of one exact card (2023 Topps Mike Trout #27). Card-ID search is on Plus and up.
+const { data } = await api.sales.search({ ucid: "UC-1KJZD-TZG7C-6", limit: 10 });
+```
+
 ## What's included
 
 - `api.sales.search(query)`, `api.sales.iterate(query)` (follows cursors), `api.sales.get(id)`, `api.sales.exportCsv(query)`
-- `api.catalog.search(query)`, `get`, `sets`, `releases`, `newReleases`, `categories`, `usage`. The Catalog is a separate lookup today; sales are not linked to Catalog ids yet.
+- `api.catalog.search(query)`, `get`, `sets`, `releases`, `newReleases`, `categories`, `usage`.
 - `api.webhooks.list()`, `create({ url })`, `delete(id)`
 
 Your plan's daily row allowance and history window apply. Errors throw `TheCardAPIError` with `status` and `body`. Rate limits (429) and brief server errors (502, 503, 504) are retried up to 3 times with backoff, honoring `Retry-After`; set `maxRetries` to change it.
