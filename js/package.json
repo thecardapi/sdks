@@ -1,6 +1,6 @@
 {
   "name": "thecardapi",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Official client for The Card API: sports and trading card sales and Catalog data.",
   "type": "module",
   "main": "dist/index.js",
