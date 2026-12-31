@@ -101,7 +101,9 @@ export class TheCardAPI {
 
   readonly webhooks = {
     list: () => this.req<unknown>("/api/v1/market/webhook", "x-market-api-key"),
-    create: (body: { url: string; [k: string]: unknown }) => this.req<unknown>("/api/v1/market/webhook", "x-market-api-key", undefined, { method: "POST", body: JSON.stringify(body) }),
+    /** Register an endpoint. events: "sales.batch" (New-Sale Feed: Pro, Data, Builder + feed option) and/or
+     *  "card_alert" (Card Alerts: Builder and up). Omit events to get every event your plan includes. */
+    create: (body: { url: string; secret: string; label?: string; events?: Array<"sales.batch" | "card_alert">; [k: string]: unknown }) => this.req<unknown>("/api/v1/market/webhook", "x-market-api-key", undefined, { method: "POST", body: JSON.stringify(body) }),
     delete: (endpointId: string) => this.req<unknown>(`/api/v1/market/webhook/${encodeURIComponent(endpointId)}`, "x-market-api-key", undefined, { method: "DELETE" }),
   };
 }

@@ -35,7 +35,7 @@ sales = api.sales.search(ucid="UC-1KJZD-TZG7C-6", limit=10)["data"]
 
 - `api.sales.search(**query)`, `api.sales.iterate(**query)` (follows cursors), `api.sales.get(id)`, `api.sales.export_csv(**query)`
 - `api.catalog.search(**query)`, `get`, `sets`, `releases`, `new_releases`, `categories`, `usage`.
-- `api.webhooks.list()`, `create(url=...)`, `delete(id)`
+- `api.webhooks.list()`, `create(url=..., secret=..., events=[...])` (events: `"sales.batch"` New-Sale Feed on Pro/Data/Builder + feed option, `"card_alert"` Card Alerts on Builder and up; omit for all your plan includes), `delete(id)`
 
 Your plan's daily row allowance and history window apply. Errors raise `TheCardAPIError` with `status` and `body`. Rate limits (429) and brief server errors (502, 503, 504) are retried up to 3 times with backoff, honoring `Retry-After`; set `max_retries` to change it.
 

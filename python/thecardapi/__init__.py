@@ -92,8 +92,15 @@ class Webhooks(_Section):
     def list(self) -> Any:
         return self._c._get("/api/v1/market/webhook", "x-market-api-key")
 
-    def create(self, url: str, **fields: Any) -> Any:
-        return self._c._send("POST", "/api/v1/market/webhook", {"url": url, **fields})
+    def create(self, url: str, secret: Optional[str] = None, events: Optional[list] = None, **fields: Any) -> Any:
+        """Register an endpoint. events: "sales.batch" (New-Sale Feed: Pro, Data, Builder + feed option) and/or
+        "card_alert" (Card Alerts: Builder and up). Omit events to get every event your plan includes."""
+        body = {"url": url, **fields}
+        if secret is not None:
+            body["secret"] = secret
+        if events is not None:
+            body["events"] = list(events)
+        return self._c._send("POST", "/api/v1/market/webhook", body)
 
     def delete(self, endpoint_id: str) -> Any:
         return self._c._send("DELETE", f"/api/v1/market/webhook/{urllib.parse.quote(endpoint_id, safe='')}", None)
