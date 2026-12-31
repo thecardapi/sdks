@@ -12,7 +12,7 @@ import urllib.request
 from typing import Any, Dict, Iterator, Optional
 
 __all__ = ["TheCardAPI", "TheCardAPIError"]
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 _RETRY_STATUS = frozenset({429, 502, 503, 504})
 
 
